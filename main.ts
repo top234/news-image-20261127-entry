@@ -13,11 +13,11 @@ const outPath = join(outDir, "entry.png");
 const bundled = join(here, "entry.png");
 const script = join(here, "generate.py");
 
-function sha256(buf: Buffer): string {
+function sha256(buf) {
   return createHash("sha256").update(buf).digest("hex");
 }
 
-function verifyPng(buf: Buffer, label: string): void {
+function verifyPng(buf, label) {
   const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   if (buf.length < 8 || !buf.subarray(0, 8).equals(sig)) throw new Error(`${label}: bad PNG signature`);
   if (buf.length < 33 || buf.toString("ascii", 12, 16) !== "IHDR") throw new Error(`${label}: missing IHDR`);
@@ -30,7 +30,7 @@ function verifyPng(buf: Buffer, label: string): void {
   }
 }
 
-function renderWithPython(tmpPath: string): boolean {
+function renderWithPython(tmpPath) {
   for (const py of ["python3", "python"]) {
     const r = spawnSync(py, [script, tmpPath], { encoding: "utf8" });
     if (r.status === 0 && existsSync(tmpPath)) return true;
